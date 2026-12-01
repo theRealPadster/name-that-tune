@@ -51,7 +51,7 @@
     "react-i18next": "^17.1.9",
     "sass-embedded": "^1.107.0",
     "typescript": "^6.0.3",
-    "vitest": "^5.0.0"
+    "vitest": "^5.1.2"
   },
   "pnpm": {
     "overrides": {
