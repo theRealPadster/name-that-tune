@@ -10,6 +10,11 @@ export { stageToTime } from './round';
 
 const SONG_CHANGE_TIMEOUT_MS = 10_000;
 
+/** Set the body class that marks the Name That Tune custom app as active. */
+export const toggleIsOnApp = (onApp: boolean) => {
+  document.body.classList.toggle('name-that-tune', onApp);
+};
+
 /** Set the body class that hides Spotify metadata while a round is active. */
 export const toggleIsGuessing = (guessing: boolean) => {
   document.body.classList.toggle('name-that-tune--guessing', guessing);

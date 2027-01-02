@@ -3,6 +3,7 @@ import React from 'react';
 import { t } from 'i18next';
 
 import initI18n from './i18n';
+import { toggleIsGuessing, toggleIsOnApp } from './logic';
 
 import Game from './pages/Game';
 import Stats from './pages/Stats';
@@ -29,12 +30,15 @@ class App extends React.Component<Record<string, never>, { location: HistoryLoca
   // Spotify's router doesn't necessarily re-render us on its own, so listen
   // ourselves to make sure relaunching the game picks up the new URIs
   componentDidMount() {
+    toggleIsOnApp(true);
     this.unlisten = Spicetify.Platform.History.listen((location: HistoryLocation) => {
       this.setState({ location });
     });
   }
 
   componentWillUnmount() {
+    toggleIsOnApp(false);
+    toggleIsGuessing(false);
     this.unlisten?.();
   }
 

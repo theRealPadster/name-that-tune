@@ -1,4 +1,4 @@
-import { toggleIsGuessing } from '../logic';
+import { toggleIsGuessing, toggleIsOnApp } from '../logic';
 
 import { t } from 'i18next';
 
@@ -22,17 +22,23 @@ import initI18n from '../i18n';
 
   console.log('running name-that-tune extension');
 
-  // Show/hide the now playing info on navigation
-  Spicetify.Platform.History.listen((data) => {
-    console.log('History changed', data);
-
-    const onApp = data.pathname.indexOf('name-that-tune') != -1;
+  const syncBodyClasses = (data: { pathname?: string } | undefined) => {
+    const onApp = Boolean(data?.pathname?.includes('name-that-tune'));
 
     // Add class to main container to indicate that the app is open
-    document.body.classList.toggle('name-that-tune', onApp);
+    toggleIsOnApp(onApp);
 
     // When app is first launched, it starts in guessing mode
     toggleIsGuessing(onApp);
+  };
+
+  // Sync immediately in case Spotify opened directly on /name-that-tune
+  syncBodyClasses(Spicetify.Platform.History.location);
+
+  // Show/hide the now playing info on navigation
+  Spicetify.Platform.History.listen((data) => {
+    console.log('History changed', data);
+    syncBodyClasses(data);
   });
 
   function sendToApp(URIs: string[]) {
