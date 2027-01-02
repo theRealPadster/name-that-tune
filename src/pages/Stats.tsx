@@ -14,9 +14,9 @@ import {
 import ChartDataLabels from 'chartjs-plugin-datalabels';
 
 import { getLocalStorageDataFromKey } from '../Utils';
-import { stageToTime } from '../logic';
+import { isStatsPaused, resetStats, setStatsPaused, stageToTime } from '../logic';
 import { STATS_KEY } from '../constants';
-// import Button from '../components/Button';
+import Button from '../components/Button';
 
 import { SavedStats } from '../types/name-that-tune';
 
@@ -60,25 +60,34 @@ function BarChart({ options, data }: {
 // ChartJS.defaults.backgroundColor = '#fff';
 // ChartJS.defaults.borderColor = '#fff';
 
-class Stats extends React.Component<{ t: TFunction }> {
+class Stats extends React.Component<
+  { t: TFunction },
+  { paused: boolean; savedStats: SavedStats }
+> {
   state = {
-    // // What guess you're on
-    // stage: 0,
-    // // The current guess
-    // guess: '',
-    // // Past guesses
-    // guesses: [],
-    // gameState: GameState.Playing,
+    paused: isStatsPaused(),
+    savedStats: getLocalStorageDataFromKey(STATS_KEY, {}) as SavedStats,
   };
 
   constructor(props) {
     super(props);
   }
 
+  handleTogglePause = () => {
+    const paused = !this.state.paused;
+    setStatsPaused(paused);
+    this.setState({ paused });
+  };
+
+  handleResetStats = () => {
+    resetStats();
+    this.setState({ savedStats: {} });
+  };
+
   render() {
     const { t } = this.props;
     // const labels = ['1s', '2s', '4s', '7s', '11s', '16s', '>16s', 'gave up'];
-    const savedStats = getLocalStorageDataFromKey(STATS_KEY, {}) as SavedStats;
+    const { paused, savedStats } = this.state;
     const parsedStats = Object.entries(savedStats)
       .reduce((accum, [key, value]) => {
         const stage = parseInt(key, 10);
@@ -152,6 +161,20 @@ class Stats extends React.Component<{ t: TFunction }> {
         <div className={styles.container}>
           <h1 className={styles.title}>{t('title')}</h1>
           <h2>{t('stats.title')}</h2>
+          <div>
+            <Button variant="secondary" onClick={this.handleTogglePause}>
+              {paused ? t('stats.resume') : t('stats.pause')}
+            </Button>
+            {' '}
+            <Button
+              variant="tertiary"
+              onClick={this.handleResetStats}
+              disabled={totalGames === 0}
+            >
+              {t('stats.reset')}
+            </Button>
+          </div>
+          {paused && <p>{t('stats.pausedNote')}</p>}
           {totalGames === 0 ? (
             <p>{t('stats.noGames')}</p>
           ) : (

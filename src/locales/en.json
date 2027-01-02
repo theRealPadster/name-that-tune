@@ -52,7 +52,11 @@
       "songWithCount_other": "{{count}} songs",
       "gaveUp": "gave up",
       "greaterThan16": ">16s",
-      "xSeconds": "{{count}}s"
+      "xSeconds": "{{count}}s",
+      "pause": "Pause stats",
+      "resume": "Resume stats",
+      "pausedNote": "Stats tracking is paused.",
+      "reset": "Reset stats"
     }
   }
 }
