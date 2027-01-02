@@ -1,6 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { checkGuess, normalizeTitle } from './logic';
+import {
+  checkGuess,
+  isStatsPaused,
+  normalizeTitle,
+  resetStats,
+  saveStats,
+  setStatsPaused,
+} from './logic';
+import { STATS_KEY } from './constants';
 
 describe('normalizeTitle', () => {
   it('preserves letters and numbers across writing systems', () => {
@@ -32,5 +40,47 @@ describe('checkGuess', () => {
   it('requires short titles to match exactly', () => {
     expect(checkGuess('Us', 'Use')).toBe(false);
     expect(checkGuess('Us', 'Us')).toBe(true);
+  });
+});
+
+describe('stats controls', () => {
+  const store = new Map<string, string>();
+
+  beforeEach(() => {
+    store.clear();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        store.set(key, String(value));
+      },
+      removeItem: (key: string) => {
+        store.delete(key);
+      },
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('skips saving while paused and resumes normally', () => {
+    expect(isStatsPaused()).toBe(false);
+    saveStats(0);
+    expect(JSON.parse(store.get(STATS_KEY) || '{}')).toEqual({ 0: 1 });
+
+    setStatsPaused(true);
+    expect(isStatsPaused()).toBe(true);
+    saveStats(2);
+    expect(JSON.parse(store.get(STATS_KEY) || '{}')).toEqual({ 0: 1 });
+
+    setStatsPaused(false);
+    saveStats(2);
+    expect(JSON.parse(store.get(STATS_KEY) || '{}')).toEqual({ 0: 1, 2: 1 });
+  });
+
+  it('resets saved stats', () => {
+    saveStats(1);
+    resetStats();
+    expect(store.has(STATS_KEY)).toBe(false);
   });
 });

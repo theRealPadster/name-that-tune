@@ -3,7 +3,7 @@ import i18n from 'i18next';
 
 import { fetchAndPlay, shuffle, Queue } from './shuffle+';
 import { getLocalStorageDataFromKey } from './Utils';
-import { STATS_KEY } from './constants';
+import { STATS_KEY, STATS_PAUSED_KEY } from './constants';
 import { RoundTrack } from './round';
 
 export { stageToTime } from './round';
@@ -196,8 +196,26 @@ export const advanceToNextTrack = async () => {
   return track;
 };
 
-/** Save a win stage, or -1 for a loss, in localStorage. */
+/** Whether recording new round results to stats is temporarily paused. */
+export const isStatsPaused = (): boolean => (
+  localStorage.getItem(STATS_PAUSED_KEY) === 'true'
+);
+
+/** Pause or resume recording new round results to stats. */
+export const setStatsPaused = (paused: boolean): void => {
+  localStorage.setItem(STATS_PAUSED_KEY, String(paused));
+};
+
+/** Remove all saved round statistics from localStorage. */
+export const resetStats = (): void => {
+  localStorage.removeItem(STATS_KEY);
+};
+
+/** Save a win stage, or -1 for a loss, in localStorage unless paused. */
 export const saveStats = (stage: number) => {
+  if (isStatsPaused()) {
+    return;
+  }
   const stored = getLocalStorageDataFromKey(STATS_KEY, {});
   const savedStats = stored && typeof stored === 'object' ? stored : {};
   savedStats[stage] = savedStats[stage] + 1 || 1;
